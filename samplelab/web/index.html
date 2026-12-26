@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sample lab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%230a0a0a'/><path d='M3 6v4M6 3v10M10 5v6M13 7v2' stroke='%23f97316' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sample lab</h1>
+  <nav role="tablist">
+    <button role="tab" id="tab-create" aria-controls="create" aria-selected="true">Create</button>
+    <button role="tab" id="tab-library" aria-controls="library" aria-selected="false">Library</button>
+  </nav>
+  <div id="jobs" aria-live="polite"></div>
+  <label class="vol">Volume <input type="range" id="volume" min="0" max="1" step="0.01"></label>
+</header>
+
+<main id="create" role="tabpanel" aria-labelledby="tab-create">
+  <aside>
+    <div class="row">
+      <button id="add-files">Add files</button><button id="add-folder">Add folder</button>
+    </div>
+    <form id="add-path" class="row"><input name="path" aria-label="path of a file or folder" placeholder="Or paste a path" autocomplete="off"><button>Add</button></form>
+    <input id="find-source" type="search" aria-label="filter recordings" placeholder="Filter recordings">
+    <div id="sources" class="list"></div>
+  </aside>
+  <section id="editor">
+    <div id="empty" class="empty">
+      <p>No recording open.</p>
+      <p>Add files or a folder on the left, or drop them anywhere in this window.<br>Your originals are only read, never changed.</p>
+    </div>
+    <div id="work" hidden>
+      <div id="title"><div><h1 id="name"></h1><p id="facts" class="dim"></p></div>
+        <div class="row"><button id="stems-open">Separate stems</button></div></div>
+      <div id="stage">
+        <div id="waves">
+          <canvas id="overview" height="44" aria-hidden="true"></canvas>
+          <canvas id="wave" height="250" tabindex="0" role="application" aria-label="waveform. drag to select, wheel to zoom, space to play"></canvas>
+        </div>
+        <div id="film" hidden><video id="video" muted playsinline preload="metadata"></video><p id="film-note" class="dim"></p></div>
+      </div>
+      <div id="transport" class="bar">
+        <button id="play" class="strong">Play</button>
+        <label class="check"><input type="checkbox" id="loop" checked>Loop</label>
+        <output id="clock">00:00.000</output>
+        <span class="gap"></span>
+        <button id="zoom-out" aria-label="zoom out">−</button><button id="zoom-in" aria-label="zoom in">+</button>
+        <button id="zoom-sel">Zoom to selection</button><button id="zoom-all">All</button>
+        <label>Snap <select id="snap"><option value="off">Off</option><option value="beat">Beat</option><option value="hit">Hit</option></select></label>
+        <span class="group"><button id="prev" aria-label="previous sound">&larr;</button><span id="event-count" class="dim"></span><button id="next" aria-label="next sound">&rarr;</button></span>
+      </div>
+      <div class="bar" id="selection">
+        <span class="dim">Selection</span>
+        <label>Start <input id="sel-a" size="10" inputmode="decimal"></label>
+        <label>End <input id="sel-b" size="10" inputmode="decimal"></label>
+        <output id="sel-len"></output>
+        <span class="group"><span class="dim">Bars from start</span>
+          <button data-bars="1">1</button><button data-bars="2">2</button><button data-bars="4">4</button><button data-bars="8">8</button></span>
+        <button id="sel-clear">Clear</button>
+      </div>
+      <div id="panels">
+        <fieldset id="detect"><legend>Detected <span id="detect-state" class="dim"></span></legend>
+          <div class="field"><label for="f-bpm">BPM</label><input id="f-bpm" inputmode="decimal" size="6"><button data-times="0.5" title="Half">÷2</button><button data-times="2" title="Double">×2</button></div>
+          <div class="field"><label for="f-pitch">Pitch</label><select id="f-pitch"></select><span id="pitch-note" class="dim"></span></div>
+          <div class="field"><label for="f-root">Scale</label><select id="f-root"></select><select id="f-scale" aria-label="scale type"></select></div>
+          <div id="alternatives" class="dim"></div>
+        </fieldset>
+        <fieldset id="cleanup"><legend>Clean up</legend>
+          <div class="field"><label class="check"><input type="checkbox" id="c-hp">Cut rumble below</label><input id="c-hp-hz" type="number" min="15" max="2000" value="80" aria-label="rumble frequency"> Hz</div>
+          <div class="field"><label class="check"><input type="checkbox" id="c-hum">Remove mains hum</label><select id="c-hum-hz" aria-label="hum frequency"><option value="50">50 Hz</option><option value="60">60 Hz</option></select></div>
+          <div class="field"><label class="check"><input type="checkbox" id="c-dn">Reduce noise</label><input type="range" id="c-dn-amt" min="0.1" max="1" step="0.05" value="0.5" aria-label="noise reduction strength"></div>
+          <div class="field sub"><span id="noise-from" class="dim"></span><button id="noise-set">Use selection as noise</button></div>
+          <div class="field"><label class="check"><input type="checkbox" id="c-trim">Trim silence</label><label class="check"><input type="checkbox" id="c-mono">Mono</label></div>
+          <div class="field"><label class="check"><input type="checkbox" id="c-norm">Normalize to</label><input id="c-norm-db" type="number" min="-24" max="0" step="0.5" value="-1" aria-label="peak level"> dB</div>
+          <div class="field"><span>Fade in</span><input id="c-fin" type="number" min="0" max="10000" value="2" aria-label="fade in"><span>Out</span><input id="c-fout" type="number" min="0" max="10000" value="5" aria-label="fade out"> ms</div>
+          <div class="field"><button id="hear">Hear result</button><span id="hear-note" class="dim"></span></div>
+          <canvas id="result" height="46" aria-hidden="true" hidden></canvas>
+        </fieldset>
+        <fieldset id="saving"><legend>Save sample</legend>
+          <div id="save-form"></div>
+          <div class="field"><label for="s-folder">Folder</label><select id="s-folder"></select><button id="s-newfolder">New</button></div>
+          <div class="field"><label for="s-bits">Format</label><select id="s-bits"><option value="24">24 bit</option><option value="16">16 bit</option></select><select id="s-rate" aria-label="sample rate"><option value="">Original rate</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option></select></div>
+          <output id="filename"></output>
+          <button id="save" class="strong wide">Save sample</button>
+        </fieldset>
+      </div>
+      <p class="hint">Space play &middot; drag select &middot; shift+click extend &middot; wheel zoom &middot; shift+wheel scroll &middot; &larr; &rarr; previous / next sound &middot; l loop &middot; h hear result &middot; ctrl+s save</p>
+    </div>
+  </section>
+</main>
+
+<main id="library" role="tabpanel" aria-labelledby="tab-library" hidden>
+  <aside>
+    <div class="row"><button id="l-newfolder">New folder</button></div>
+    <div id="folders" class="list"></div>
+    <div id="l-root"><p class="dim">sample folder</p><p id="root-path"></p><button id="root-change">Change</button>
+      <label>Number samples across <select id="numbering"><option value="library">The whole sample folder</option><option value="folder">Each folder</option></select></label></div>
+  </aside>
+  <section>
+    <div class="bar">
+      <input id="find" type="search" aria-label="search samples" placeholder="Search name, key, bpm">
+      <span id="count" class="dim"></span><span class="gap"></span>
+      <span id="picked" class="dim"></span>
+      <label>Move to <select id="move"></select></label>
+      <button id="rename">Rename</button><button id="reopen">Open in editor</button><button id="trash" class="danger">Delete</button>
+    </div>
+    <div id="tablewrap"><table><thead><tr>
+      <th><input type="checkbox" id="all" aria-label="select all shown"></th>
+      <th data-sort="name">Name</th><th>Wave</th><th data-sort="bpm">BPM</th><th data-sort="pitch">Pitch</th><th data-sort="scale">Scale</th><th data-sort="duration">Length</th><th data-sort="folder">Folder</th><th data-sort="modified">Saved</th>
+    </tr></thead><tbody id="rows"></tbody></table><p id="l-empty" class="empty" hidden></p></div>
+    <div id="compare"><div class="bar"><b>Compare</b><span id="cmp-hint" class="dim">Tick two or more samples</span><span class="gap"></span>
+      <label class="check"><input type="checkbox" id="cmp-loop" checked>Loop</label>
+      <label class="check"><input type="checkbox" id="cmp-match" checked>Match loudness</label></div>
+      <div id="slots"></div></div>
+    <p class="hint">Click or &uarr; &darr; listen &middot; space play / stop &middot; x tick &middot; 1-9 switch compared samples &middot; drag onto a folder to move</p>
+  </section>
+</main>
+
+<dialog id="d-stems"><form method="dialog"><h2>Separate stems</h2>
+  <p id="stems-range"></p><div id="families"></div>
+  <div class="bar"><label>Quality <select id="stems-q"><option value="fast">Fast</option><option value="best">Best</option></select></label><span id="stems-time" class="dim"></span></div>
+  <menu><button value="cancel" formnovalidate>Cancel</button><button id="stems-go" value="ok" class="strong">Separate</button></menu></form></dialog>
+<dialog id="d-rename"><form method="dialog"><h2>Rename sample</h2><p id="rn-old" class="dim"></p><div id="rn-form"></div>
+  <div id="rn-facts"><div class="field"><label for="r-bpm">BPM</label><input id="r-bpm" size="6"><button type="button" id="rn-detect">Detect</button></div>
+  <div class="field"><label for="r-pitch">Pitch</label><select id="r-pitch"></select></div>
+  <div class="field"><label for="r-root">Scale</label><select id="r-root"></select><select id="r-scale" aria-label="scale type"></select></div></div>
+  <output id="rn-new"></output>
+  <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="strong">Rename</button></menu></form></dialog>
+<dialog id="d-ask"><form method="dialog"><h2 id="ask-title"></h2><p id="ask-text"></p><input id="ask-input" autocomplete="off" aria-labelledby="ask-title">
+  <menu><button value="cancel" formnovalidate>Cancel</button><button id="ask-ok" value="ok" class="strong">Ok</button></menu></form></dialog>
+
+<template id="name-form">
+  <div class="field"><label>Type <input data-p="type" list="types" placeholder="Kick, loop, foley" autocomplete="off"></label></div>
+  <div class="field"><label>Original <input data-p="original" autocomplete="off"></label></div>
+  <div class="field"><label>Name <input data-p="name" placeholder="Your own words" autocomplete="off"></label></div>
+  <div class="uses" role="group" aria-label="include in the file name">
+    <label class="check"><input type="checkbox" data-u="number">Number</label><label class="check"><input type="checkbox" data-u="original">Original name</label>
+    <label class="check"><input type="checkbox" data-u="bpm">BPM</label><label class="check"><input type="checkbox" data-u="pitch">Pitch</label>
+    <label class="check"><input type="checkbox" data-u="octave">Octave</label><label class="check"><input type="checkbox" data-u="scale">Scale</label>
+    <label class="check"><input type="checkbox" data-u="variant">Stem</label></div>
+</template>
+<datalist id="types"></datalist>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden>Drop recordings here</div>
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
