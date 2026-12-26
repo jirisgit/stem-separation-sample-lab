@@ -44,7 +44,7 @@ main>section{overflow:auto;padding:16px;min-height:0}
 #stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#stage.film{grid-template-columns:minmax(0,1fr) 300px}
 #film video{width:100%;max-height:296px;background:#000;display:block;border-radius:var(--radius)}
 #waves{border:1px solid hsl(var(--border));border-radius:var(--radius);overflow:hidden;background:hsl(var(--card))}canvas{display:block;width:100%}
-#overview{border-bottom:1px solid hsl(var(--border));cursor:pointer}#wave{cursor:text;touch-action:none}#wave:focus-visible{outline-offset:-2px}
+#overview{border-bottom:1px solid hsl(var(--border));cursor:pointer}#wave{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23808080' stroke-width='2'%3E%3Cpath d='M8 3h2l2 2 2-2h2M12 5v14M8 21h2l2-2 2 2h2'/%3E%3C/svg%3E") 12 12,text;touch-action:none}#wave.edge{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23808080' stroke-width='2'%3E%3Cpath d='M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4'/%3E%3C/svg%3E") 12 12,ew-resize}#wave.pan{cursor:grabbing}#wave:focus-visible{outline-offset:-2px}
 .bar{flex-wrap:wrap}.gap{flex:1}
 #play{width:84px}#clock{font-size:18px;font-weight:600;min-width:104px}
 #sel-len{min-width:80px;font-weight:600}

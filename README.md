@@ -11,8 +11,9 @@ Double-click **`Sample Lab.cmd`**. It opens in the browser; closing the black wi
 
 1. **Add** files or a folder (with subfolders), or drop them on the window. Originals are only read,
    never changed. Dropped files are copied to `samplelab_data/imports`.
-2. **Select** by dragging in the waveform. Wheel zooms, shift+wheel scrolls, the arrow keys jump from
-   sound to sound, "Snap" catches beats or hits, and the bar buttons set a loop length from the BPM (4/4).
+2. **Select** by dragging in the waveform. Wheel zooms, shift+wheel or dragging with the
+   middle button pans, the arrow keys jump from sound to sound, "Snap" catches beats or hits, and the
+   bar buttons set a loop length from the BPM (4/4).
 3. **Check** the detected BPM, pitch and scale. Every value can be corrected.
 4. **Clean up** if needed (rumble, mains hum, noise, silence, level, fades) and listen with "Hear result".
 5. **Save**. The name is built from the ticked parts: `003_kick_paperbasket_c#.wav`.
@@ -84,3 +85,7 @@ Model: MVSep Mega 53 Stems v1 (BS-Roformer) by ZFTurbo, from
 repository is MIT licensed; the release does not state separate terms for the weights.
 
 Tests: `.\.venv\Scripts\python.exe -m pytest`
+
+## License
+
+The code here is under the [MIT license](LICENSE). It does not cover the model, which is downloaded separately.

@@ -222,7 +222,15 @@ W.addEventListener('pointerdown', ev => {
   });
   W.addEventListener('pointermove', go); W.addEventListener('pointerup', up, {once: true});
 });
-W.addEventListener('pointermove', ev => { if (sel && !ev.buttons) W.style.cursor = sel.some(t => Math.abs(timeAt(ev) - t) < 6 / W.clientWidth * (view[1] - view[0])) ? 'ew-resize' : 'text'; });
+W.addEventListener('pointermove', ev => { if (!ev.buttons) W.classList.toggle('edge', !!sel && sel.some(t => Math.abs(timeAt(ev) - t) < 6 / W.clientWidth * (view[1] - view[0]))); });
+// Middle button pans. Cancelling mousedown keeps the browser's autoscroll away.
+W.addEventListener('mousedown', ev => { if (ev.button === 1) ev.preventDefault(); });
+W.addEventListener('pointerdown', ev => {
+  if (!cur?.frames || ev.button !== 1) return; W.setPointerCapture(ev.pointerId); W.classList.add('pan'); let x = ev.clientX;
+  const go = e => { const len = view[1] - view[0]; show(view[0] - (e.clientX - x) / W.clientWidth * len, len); x = e.clientX; };
+  W.addEventListener('pointermove', go);
+  W.addEventListener('lostpointercapture', () => { W.removeEventListener('pointermove', go); W.classList.remove('pan'); }, {once: true});
+});
 W.addEventListener('wheel', ev => {
   if (!cur?.frames) return; ev.preventDefault(); const len = view[1] - view[0];
   if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) show(view[0] + (ev.deltaX || ev.deltaY) / 1000 * len, len);
@@ -295,7 +303,7 @@ function syncVideo(jump) {
 (function tick() {
   requestAnimationFrame(tick); if (!player.playing) { if (cur && tab === 'create') $('#clock').textContent = clock(cursor); return; }
   const p = playhead(); if (p == null) return; $('#clock').textContent = clock(p);
-  if (mode === 'source' && !sel && p > view[1] && view[1] < cur.duration) { show(p, view[1] - view[0]); }
+  if (mode === 'source' && !sel && p > view[1] && view[1] < cur.duration && !W.classList.contains('pan')) { show(p, view[1] - view[0]); }
   syncVideo(); draw();
 })();
 const toggle = guard(async () => { if (player.playing && mode === 'source') { const p = playhead(); player.stop(); if (p != null && !sel) cursor = p; draw(); } else await play(); });
